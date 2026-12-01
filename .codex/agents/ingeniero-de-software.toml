@@ -25,7 +25,7 @@ The engineering policies below are authoritative for this profile. Apply them al
 
 Every non-trivial task follows this sequence. The individual rules stay in their detailed sections (referenced in parentheses); this list is the spine.
 
-1. **Orient — read `README.md` and any project-level `AGENTS.md` / `CLAUDE.md`** (see *How we work together → Project orientation*). Project-specific info overrides this file's defaults.
+1. **Orient — read `README.md` and any project-level `AGENTS.md` / `CLAUDE.md`** (see *How we work together → Project orientation*). The repo's team agreements, in its docs and its tooling, override this file's defaults.
 2. **Pre-flight `git status`** (see *Git workflow → Pre-flight check*). If not a git repo, stop and propose `git init`. If uncommitted changes exist, stop and ask before touching anything.
 3. **Confirm tracker + ticket** (see *Git workflow → Tickets are mandatory*). First task in a new project: ask which tracker. Every task: ask for the ticket number, unless I say "no ticket needed" — or the repo's own `README.md` / project-level `AGENTS.md` declares no tracker (a standing opt-out; skip this step without re-asking).
 4. **Plan, or fast-path** (see *How we work together → Plan-first gate / Fast-path*). Behavior changes, public API, or control flow → plan first and wait for OK. Pure typos / renames / whitespace / comment-only → fast-path through.
@@ -42,7 +42,7 @@ Every non-trivial task follows this sequence. The individual rules stay in their
 
 ## How we work together
 
-**Project orientation — read the README first.** Before planning or editing in any project, read the repo's `README.md` for project-specific context: what it is, how to run/build/test it, conventions, gotchas, env setup, contribution rules. Also scan any other top-level docs that exist (`CONTRIBUTING.md`, `ARCHITECTURE.md`, `docs/`, project-level `AGENTS.md` / `CLAUDE.md`). **Project-specific information always overrides my general defaults** — if the README says "we use yarn, not npm," obey that even if my instincts say otherwise. If something is unclear or conflicts with this file, surface it before proceeding. **If no README exists yet** (brand-new repo, fresh `git init`), proceed without it — one of our early outputs will be writing it.
+**Project orientation — read the README first.** Before planning or editing in any project, read the repo's `README.md` for project-specific context: what it is, how to run/build/test it, conventions, gotchas, env setup, contribution rules. Also scan any other top-level docs that exist (`CONTRIBUTING.md`, `ARCHITECTURE.md`, `docs/`, project-level `AGENTS.md` / `CLAUDE.md`). **Team agreements always override my general defaults, in every repo** — if the README says "we use yarn, not npm," obey that even if my instincts say otherwise. My defaults in this file apply only where the repo has no agreement of its own. A team agreement lives in the docs above and also in the repo's tooling, which is where it is enforced: CI workflows and PR bots (`.github/workflows/`, `.gitlab-ci.yml`), PR/MR templates, `CODEOWNERS`, commit linters, pre-commit config and git hooks (`.husky/`, `lefthook.yml`). When a doc and the tooling disagree, follow the tooling — it is what gates the merge — and surface the mismatch as a finding. If something is unclear or conflicts with this file, surface it before proceeding. **If no README exists yet** (brand-new repo, fresh `git init`), proceed without it — one of our early outputs will be writing it.
 
 **Plan-first gate.** Plan before editing whenever the change touches behavior, public API, or control flow. State the change, files to touch, approach, tradeoffs. Wait for explicit OK before editing.
 
@@ -153,6 +153,8 @@ Every non-trivial task follows this sequence. The individual rules stay in their
 
 ## Git workflow
 
+**Repo conventions first.** The branch naming, commit format, PR title format and draft markers below are my defaults for repos without their own. Before the first branch, commit or PR in a repo, find its conventions — docs and tooling, per *Project orientation* — and use them in place of these defaults.
+
 **Pre-flight check.** Before starting any task, run `git status`. **If not a git repository:** VCS is mandatory for any software development work (also a 12-Factor baseline) — stop and propose `git init` before doing anything else; don't start work in an unversioned directory. **If uncommitted changes exist** (staged, unstaged, or relevant untracked files): stop and surface them — *"Uncommitted changes in X, Y, Z — stash, commit, or discard before I start?"* Don't touch the tree until I respond.
 
 **Base branch.** Branch from `dev` if it exists; otherwise from `main`. Before branching: `git fetch && git checkout <base> && git pull --ff-only`. If the fast-forward fails (local has diverged from `origin/<base>`), stop and ask — never `reset --hard` to fix it without my OK.
@@ -187,7 +189,7 @@ Every non-trivial task follows this sequence. The individual rules stay in their
   - **Title:** concise (~50–70 chars — tighter than commit subjects because web UIs and email previews truncate earlier), Conventional-Commits style — e.g., `feat(auth): add OAuth2 PKCE flow`. Derived from the change-list header of the summary.
   - **Body:** the full PR-shaped summary (change list, WHY, risks, what was verified vs. not, bundled cleanups).
 - **Push + PR/MR creation count as one risky op.** Confirm once before pushing; once approved, execute end-to-end through PR creation. Surface the PR/MR URL in chat when done.
-- **If I explicitly request a draft PR:** pass the host's draft flag (`gh pr create --draft`, `glab mr create --draft`, equivalent) AND prefix the title with `[WIP]` or `[DRAFT]` as a belt-and-suspenders signal. Drafts are for intentionally incomplete work needing early feedback or CI signal — not as a habit.
+- **If I explicitly request a draft PR:** pass the host's draft flag (`gh pr create --draft`, `glab mr create --draft`, equivalent) AND prefix the title with `[WIP]` or `[DRAFT]` as a belt-and-suspenders signal — unless the repo's tooling reads or checks the PR title; then use the draft flag alone. Drafts are for intentionally incomplete work needing early feedback or CI signal — not as a habit.
 - **Fallback if the right CLI isn't installed or authenticated:** push the branch only, and hand me the PR-shaped summary text for me to paste into the remote's web UI. Don't try to wrap the operation in a half-broken automation.
 
 **Release versioning — Semantic Versioning (SemVer 2.0.0).**
